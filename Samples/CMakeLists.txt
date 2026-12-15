@@ -1,0 +1,48 @@
+# Auto-detect OGRE plugin and Media directories from CMake / vcpkg prefix paths
+set(OGRE_ASSIMP_DETECTED_BIN_RELEASE "")
+set(OGRE_ASSIMP_DETECTED_BIN_DEBUG "")
+set(OGRE_ASSIMP_DETECTED_MEDIA "")
+
+set(_ogre_search_roots "")
+foreach(_p IN LISTS CMAKE_PREFIX_PATH)
+    list(APPEND _ogre_search_roots "${_p}")
+endforeach()
+if(DEFINED ENV{OGRE_HOME})
+    list(APPEND _ogre_search_roots "$ENV{OGRE_HOME}")
+endif()
+if(OGRE_HlmsPbs_LIBRARY)
+    get_filename_component(_pbs_dir "${OGRE_HlmsPbs_LIBRARY}" DIRECTORY)
+    get_filename_component(_pbs_parent "${_pbs_dir}" DIRECTORY)
+    list(APPEND _ogre_search_roots "${_pbs_parent}")
+    get_filename_component(_pbs_grandparent "${_pbs_parent}" DIRECTORY)
+    list(APPEND _ogre_search_roots "${_pbs_grandparent}")
+endif()
+
+foreach(_root IN LISTS _ogre_search_roots)
+    if(NOT OGRE_ASSIMP_DETECTED_BIN_RELEASE AND EXISTS "${_root}/bin/RenderSystem_Direct3D11.dll")
+        set(OGRE_ASSIMP_DETECTED_BIN_RELEASE "${_root}/bin")
+    elseif(NOT OGRE_ASSIMP_DETECTED_BIN_RELEASE AND EXISTS "${_root}/bin/RenderSystem_GL3Plus.dll")
+        set(OGRE_ASSIMP_DETECTED_BIN_RELEASE "${_root}/bin")
+    endif()
+
+    if(NOT OGRE_ASSIMP_DETECTED_BIN_DEBUG AND EXISTS "${_root}/debug/bin/RenderSystem_Direct3D11_d.dll")
+        set(OGRE_ASSIMP_DETECTED_BIN_DEBUG "${_root}/debug/bin")
+    endif()
+
+    if(NOT OGRE_ASSIMP_DETECTED_MEDIA AND EXISTS "${_root}/share/ogre-next/Media/Hlms/Pbs")
+        set(OGRE_ASSIMP_DETECTED_MEDIA "${_root}/share/ogre-next/Media")
+    elseif(NOT OGRE_ASSIMP_DETECTED_MEDIA AND EXISTS "${_root}/Media/Hlms/Pbs")
+        set(OGRE_ASSIMP_DETECTED_MEDIA "${_root}/Media")
+    endif()
+endforeach()
+
+if(NOT OGRE_ASSIMP_DETECTED_BIN_DEBUG)
+    set(OGRE_ASSIMP_DETECTED_BIN_DEBUG "${OGRE_ASSIMP_DETECTED_BIN_RELEASE}")
+endif()
+
+set(OGRE_ASSIMP_PLUGIN_DIR_RELEASE "${OGRE_ASSIMP_DETECTED_BIN_RELEASE}" CACHE PATH "Directory containing Release OGRE RenderSystem plugins")
+set(OGRE_ASSIMP_PLUGIN_DIR_DEBUG "${OGRE_ASSIMP_DETECTED_BIN_DEBUG}" CACHE PATH "Directory containing Debug OGRE RenderSystem plugins")
+set(OGRE_ASSIMP_MEDIA_DIR "${OGRE_ASSIMP_DETECTED_MEDIA}" CACHE PATH "Directory containing OGRE-Next Media/Hlms")
+
+add_subdirectory(LoadMesh)
+add_subdirectory(SkinnedMesh)

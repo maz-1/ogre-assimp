@@ -1,0 +1,18 @@
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+
+set(Ogre_Assimp_IS_STATIC @Ogre_Assimp_STATIC@)
+
+if(Ogre_Assimp_IS_STATIC)
+    find_dependency(assimp CONFIG)
+endif()
+
+include("${CMAKE_CURRENT_LIST_DIR}/Ogre_AssimpTargets.cmake")
+
+set_and_check(Ogre_Assimp_INCLUDE_DIR "@PACKAGE_CMAKE_INSTALL_INCLUDEDIR@")
+set(Ogre_Assimp_INCLUDE_DIRS "${Ogre_Assimp_INCLUDE_DIR}")
+set(Ogre_Assimp_LIBRARIES Ogre_Assimp::Ogre_Assimp)
+set(Ogre_Assimp_FOUND TRUE)
+
+check_required_components(Ogre_Assimp)

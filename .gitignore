@@ -11,6 +11,10 @@ CTestTestfile.cmake
 _deps
 _scratch/
 CMakeUserPresets.json
+build/
+out/
+*.log
+ogre.cfg
 
 # CLion
 #  JetBrains specific template is maintained in a separate JetBrains.gitignore that can
